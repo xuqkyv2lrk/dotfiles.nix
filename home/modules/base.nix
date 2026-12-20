@@ -323,7 +323,7 @@ in
     text = ''
       #!/bin/sh
       exec env GDK_SCALE=3 _JAVA_OPTIONS="-Dsun.java2d.uiScale=2 -Dprism.vulkan=false -Dprism.order=es2,sw" \
-        LD_LIBRARY_PATH="${pkgs.libmediainfo}/lib:${pkgs.libxtst}/lib:$LD_LIBRARY_PATH" steam-run \
+        LD_LIBRARY_PATH="${pkgs.libmediainfo}/lib:${pkgs.libzen}/lib:${pkgs.libxtst}/lib:$LD_LIBRARY_PATH" steam-run \
         "${config.home.homeDirectory}/Downloads/tinyMediaManager/tinyMediaManager" "$@"
     '';
   };
