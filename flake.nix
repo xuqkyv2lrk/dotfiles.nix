@@ -3,7 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-plezy.url = "github:nixos/nixpkgs/3b1d369027816004711eaec431c67d65f07d1f08";
 
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -35,7 +34,16 @@
       ffmpeg-lh         = final.callPackage ./pkgs/ffmpeg-lh.nix {};
       iriun-webcam      = final.callPackage ./pkgs/iriun-webcam.nix {};
       river-tag-watcher = final.callPackage ./pkgs/river-tag-watcher {};
-      plezy             = inputs.nixpkgs-plezy.legacyPackages.${prev.stdenv.hostPlatform.system}.plezy;
+      # The shim looks up CJK faces by static file name, and nixpkgs' default Noto CJK is variable
+      jellyfin-mpv-shim = final.symlinkJoin {
+        name = "jellyfin-mpv-shim-cjk-${prev.jellyfin-mpv-shim.version}";
+        paths = [ prev.jellyfin-mpv-shim ];
+        nativeBuildInputs = [ final.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/jellyfin-mpv-shim \
+            --prefix XDG_DATA_DIRS : ${final.noto-fonts-cjk-sans-static}/share
+        '';
+      };
     };
   in {
     nixosConfigurations.xiuhcoatl = nixpkgs.lib.nixosSystem {

@@ -73,6 +73,9 @@ in
     "${pkgs.ghostty}/share/systemd/user/app-com.mitchellh.ghostty.service";
   xdg.configFile."mpd".source       = lnCore "mpd/.config/mpd";
   xdg.configFile."mpv".source       = lnCore "mpv/.config/mpv";
+  # Only mpv.conf: the shim writes its login and settings into the same directory
+  xdg.configFile."jellyfin-mpv-shim/mpv.conf".source =
+    lnCore "jellyfin-mpv-shim/.config/jellyfin-mpv-shim/mpv.conf";
   xdg.configFile."ncmpcpp".source   = lnCore "ncmpcpp/.config/ncmpcpp";
   xdg.configFile."spotatui".source   = lnCore "spotatui/.config/spotatui";
   xdg.configFile."ohmyposh".source  = lnCore "ohmyposh/.config/ohmyposh";
@@ -129,6 +132,7 @@ in
 
     # media
     mpv
+    jellyfin-mpv-shim
     vlc
     # audacity 4.0.0 fails to build on nixpkgs 02c087f (ambiguous 'Type' in its QML cache); restore once fixed
     # audacity
@@ -141,7 +145,6 @@ in
     ffmpeg-lh
     imagemagick
     feishin
-    plezy
     sshfs
     appimage-run
     libmediainfo
