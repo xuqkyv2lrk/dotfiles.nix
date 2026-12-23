@@ -38,6 +38,18 @@ in
     fi
   '';
 
+  # Native installer so `agy update` works; sed adds --skip-path so it never appends to the
+  # stowed .zshrc (.zshenv already puts ~/.local/bin on PATH)
+  home.activation.installAntigravityCli = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    if [ ! -x "${config.home.homeDirectory}/.local/bin/agy" ]; then
+      PATH="${lib.makeBinPath (with pkgs; [ curl gnutar gzip coreutils gnused gnugrep bash ])}:$PATH" \
+        $DRY_RUN_CMD ${pkgs.bash}/bin/bash -c \
+        'curl -fsSL https://antigravity.google/cli/install.sh \
+          | sed "s/\"\$BINARY_PATH\" install/\"\$BINARY_PATH\" install --skip-path --skip-aliases/" \
+          | bash' || true
+    fi
+  '';
+
   home.activation.cloneDotfilesDi = lib.hm.dag.entryBefore ["writeBoundary"] ''
     if [ ! -d "${config.home.homeDirectory}/.dotfiles.di" ]; then
       $DRY_RUN_CMD ${pkgs.git}/bin/git clone --recurse-submodules \
