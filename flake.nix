@@ -31,6 +31,11 @@
             --replace-fail 'subprocess.check_call(' 'subprocess.run('
         '';
       });
+      # test_invalidate depends on the build host kernel's keyring behaviour and
+      # fails on older kernels (EKEYREVOKED); udiskie is not in cache.nixos.org
+      udiskie = prev.udiskie.overridePythonAttrs (old: {
+        disabledTests = (old.disabledTests or [ ]) ++ [ "test_invalidate" ];
+      });
       ffmpeg-lh         = final.callPackage ./pkgs/ffmpeg-lh.nix {};
       iriun-webcam      = final.callPackage ./pkgs/iriun-webcam.nix {};
       river-tag-watcher = final.callPackage ./pkgs/river-tag-watcher {};
