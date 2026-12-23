@@ -120,7 +120,6 @@ in
     _1password-gui
     steam
     steam-run
-    stremio-linux-shell
     # (nvidia drivers are unfree but managed in modules/nixos/hardware/nvidia.nix)
 
     # browsers & mail
