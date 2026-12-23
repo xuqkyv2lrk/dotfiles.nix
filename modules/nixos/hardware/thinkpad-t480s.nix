@@ -1,31 +1,23 @@
-{ ... }:
+{ pkgs, ... }:
 {
   # Disable IR camera — not functional on Linux and presents an unnecessary surface
   services.udev.extraRules = ''
     SUBSYSTEM=="usb", ATTRS{idVendor}=="04f2", ATTRS{idProduct}=="b615", ATTR{authorized}="0"
   '';
 
-  # Intel UHD 620 + NVIDIA MX150 (Optimus hybrid graphics)
-  # niri runs on Intel; NVIDIA available for offloaded workloads.
-  services.xserver.videoDrivers = [ "nvidia" ];
-
+  # Intel UHD 620 only; this unit has no MX150.
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
+    extraPackages = [ pkgs.intel-media-driver ];
   };
 
-  hardware.nvidia = {
-    modesetting.enable = true;       # required for Wayland
-    powerManagement.enable = true;
-    powerManagement.finegrained = true;
-    open = false;                    # MX150 (GP108M) requires proprietary driver
-    nvidiaSettings = false;
+  environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
 
-    prime = {
-      offload.enable = true;
-      offload.enableOffloadCmd = true;  # provides nvidia-offload wrapper
-      intelBusId = "PCI:0:2:0";
-      nvidiaBusId = "PCI:1:0:0";
-    };
-  };
+  # Firmware drops the package power limit far too early on 8th-gen ThinkPads;
+  # throttled rewrites it. Coexists with power-profiles-daemon from laptop.nix.
+  services.throttled.enable = true;
+
+  # BIOS and Thunderbolt controller updates via LVFS.
+  services.fwupd.enable = true;
 }
