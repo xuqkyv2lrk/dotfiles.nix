@@ -106,6 +106,11 @@ in
   home.file.".doom.d".source    = lnCore "doom/.doom.d";
   home.file.".gitconfig".source = lnCore "gitconfig/.gitconfig";
   home.file.".claude".source    = lnCore "claude/.claude";
+  # Antigravity reads the same rules; force replaces a link made by hand before the first rebuild
+  home.file.".gemini/AGENTS.md" = {
+    source = lnCore "claude/.claude/CLAUDE.md";
+    force = true;
+  };
 
   xdg.configFile."fontconfig/conf.d/10-dotfiles-fonts.conf".text = ''
     <?xml version="1.0"?>
