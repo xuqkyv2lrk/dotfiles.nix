@@ -88,6 +88,11 @@ in
   # Only mpv.conf: the shim writes its login and settings into the same directory
   xdg.configFile."jellyfin-mpv-shim/mpv.conf".source =
     lnCore "jellyfin-mpv-shim/.config/jellyfin-mpv-shim/mpv.conf";
+  # Tells the desktop what is playing (MPRIS), for the bar's media panel; force: may already be linked by hand
+  xdg.configFile."jellyfin-mpv-shim/scripts/mpris.so" = {
+    source = "${pkgs.mpvScripts.mpris}/share/mpv/scripts/mpris.so";
+    force = true;
+  };
   xdg.configFile."ncmpcpp".source   = lnCore "ncmpcpp/.config/ncmpcpp";
   xdg.configFile."spotatui".source   = lnCore "spotatui/.config/spotatui";
   xdg.configFile."ohmyposh".source  = lnCore "ohmyposh/.config/ohmyposh";
@@ -147,7 +152,7 @@ in
     tmux
 
     # media
-    mpv
+    (mpv.override { scripts = [ mpvScripts.mpris ]; })
     jellyfin-mpv-shim
     vlc
     # audacity 4.0.0 fails to build on nixpkgs 02c087f (ambiguous 'Type' in its QML cache); restore once fixed
